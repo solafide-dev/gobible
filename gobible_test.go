@@ -80,6 +80,53 @@ func TestDoubleLoad(t *testing.T) {
 	}
 }
 
+func TestUnloadDropsTranslation(t *testing.T) {
+	g := NewGoBible()
+	assert.Nil(t, g.LoadFormat("data/WEB.xml", "osis"))
+	assert.Nil(t, g.Load("data/KJV.json"))
+
+	assert.Nil(t, g.Unload("WEB"))
+	assert.Equal(t, []string{"KJV"}, g.GetTranslations())
+
+	refs, err := g.ParseReference("Genesis 1:1")
+	assert.Nil(t, err)
+	assert.Equal(t, "KJV", refs[0].Translation)
+}
+
+func TestVerseEditPersists(t *testing.T) {
+	g := NewGoBible()
+	assert.Nil(t, g.Load("data/KJV.json"))
+
+	kjv, err := g.GetTranslation("KJV")
+	assert.Nil(t, err)
+	assert.Equal(t, "Genesis", kjv.Books[0].Name)
+
+	verse := kjv.GetBook("Genesis").GetChapter(1).GetVerse(1)
+	verse.Text = "CHANGED"
+	again := kjv.GetBook("Genesis").GetChapter(1).GetVerse(1)
+	assert.Equal(t, "CHANGED", again.Text)
+}
+
+func TestWEBImportComplete(t *testing.T) {
+	g := NewGoBible()
+	assert.Nil(t, g.LoadFormat("data/WEB.xml", "osis"))
+
+	web, err := g.GetTranslation("WEB")
+	assert.Nil(t, err)
+	assert.Equal(t, 66, len(web.Books))
+	assert.Equal(t, "Genesis", web.Books[0].Name)
+	assert.Equal(t, "en", web.Version.Language)
+	assert.NotEmpty(t, web.Version.Publisher)
+	assert.NotEmpty(t, web.Version.Copyright)
+
+	for _, name := range []string{"1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "Ecclesiastes", "Philemon"} {
+		book := web.GetBook(name)
+		if assert.NotNil(t, book, name) {
+			assert.NotNil(t, book.GetChapter(1).GetVerse(1), name)
+		}
+	}
+}
+
 func TestJSONErrors(t *testing.T) {
 	b := NewGoBible()
 	err := b.LoadString(`{"version": {"name": "Legacy Standard Bible", "abbrev": "LSB"}, "books": []`)

@@ -4,90 +4,83 @@ Gobible is a library for interacting with the Bible in Go.
 
 ## Bible Formats
 
-Initially, Gobible was created as an effort to support an easy to use JSON format for the Bible for use in other projects,
-but through development has grown to instead be a library for working with that format, as well and importing other formats into the Gobible format.
+Gobible reads and writes a JSON format, and it can import other formats into that structure.
+
 ### Supported Formats
-- Gobible JSON [Example](https://raw.githubusercontent.com/gobible/gobible/master/data/WEB.json)
-- OSIS XML [Example](https://raw.githubusercontent.com/gobible/gobible/master/data/WEB.xml)
 
+- Gobible JSON [Example](https://raw.githubusercontent.com/solafide-dev/gobible/master/data/KJV.json)
+- OSIS XML [Example](https://raw.githubusercontent.com/solafide-dev/gobible/master/data/WEB.xml)
 
-Please note that since Gobible works around a data structure defined by the Gobible JSON format, some features of other formats may not be supported.
+`data/KJV.json` is the King James Version. `data/WEB.xml` is the World English Bible. Both are public domain.
+
+Some features of other formats are not represented in the Gobible JSON structure. The OSIS importer reads container `<verse>` elements, which is the form used by the bundled World English Bible.
 
 ## Usage
 
 ### Initialization
-
-There are a few ways to initialize a bible:
 
 ```go
 // Initialize an empty GoBible object
 b := NewGoBible()
 
 // Load a GoBible formatted JSON file
-b.Load("KJV.json")
+err := b.Load("KJV.json")
 
-// Load an alternate support format
-b.LoadFormat("WEB.xml", "osis")
+// Load an alternate supported format
+err = b.LoadFormat("WEB.xml", "osis")
 ```
-
-One you have a Bible object with some translations loaded into it, you can use this object in a few ways.
 
 ### Interacting with Individual Translations
 
-You can load an individual translation, and use it similarly to this:
-
 ```go
-// Load the KJV translation
-kjv := bible.GetTranslation("KJV")
+kjv, err := b.GetTranslation("KJV")
+if err != nil {
+    panic(err)
+}
 
-// get a verse
 verse := kjv.GetBook("Genesis").GetChapter(1).GetVerse(1)
-
 fmt.Println("Genesis 1:1 - " + verse.Text)
 // Genesis 1:1 - In the beginning God created the heaven and the earth.
 ```
 
-You can also use this to generate GoBible format JSON files from other formats:
+You can also generate GoBible JSON from another format:
 
 ```go
 b := NewGoBible()
-// Load an OSIS XML file
-b.LoadFormat("WEB.xml", "osis")
+err := b.LoadFormat("WEB.xml", "osis")
+if err != nil {
+    panic(err)
+}
 
-// Save the translation as GoBible JSON
-goBibleJson := b.GetBibleJSON("WEB")
-
-// Save the translation as GoBible JSON to a file
-os.WriteFile("WEB.json", []byte(goBibleJson), 0644)
+goBibleJSON, err := b.GetBibleJSON("WEB")
+if err != nil {
+    panic(err)
+}
+os.WriteFile("WEB.json", []byte(goBibleJSON), 0644)
 ```
 
 ### Interacting by Reference
 
-Once you have 1 or multiple translations loaded, you can interact with them by reference notation.
-
-(If you have multiple translations loaded, the first translation loaded will be used as the default)
-
+When more than one translation is loaded, the first one loaded is the default.
 
 ```go
-
 // Examples of some valid references:
 //   John 3:16
 //   John 3:16-18
 //   1 Cor 1:2-5
-//   1 Cor 1:2-2:5 
+//   1 Cor 1:2-2:5
+//   Psalm 23:1
 // You can also tag the translation at the end of the reference
-//   John 3:16 WEB 
+//   John 3:16 WEB
 //   John 3:16 KJV
 
-// Lookup by reference
-refs, _ := b.ParseReference("Gen 1:31-2:1")
+refs, err := b.ParseReference("Gen 1:31-2:1")
+if err != nil {
+    panic(err)
+}
 for _, r := range refs {
-    fmt.Printf("%s %d:%d %s", r.Book, r.Chapter, r.Verse, r.VerseRef.Text)
+    fmt.Printf("%s %d:%d %s\n", r.Book, r.Chapter, r.Verse, r.VerseRef.Text)
 }
 // Genesis 1:31 God saw everything that he had made, and, behold, it was very good. There was evening and there was morning, the sixth day.
 // Genesis 2:1 The heavens and the earth were finished, and all the host of them.
 ```
-
-## Looking for Bibles?
-
-We have published a few Public Domain bibles, as well as a Go program to generate additional ones in the [gobible-gen](https://github.com/solafide-dev/gobible-gen) repo.

@@ -24,6 +24,7 @@ func (g *GoBible) Import(filename string) (*bible.Bible, error) {
 		return nil, err
 	}
 
+	b.SortBooks()
 	return &b, nil
 }
 

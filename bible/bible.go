@@ -3,6 +3,7 @@ package bible
 import (
 	"encoding/json"
 	"os"
+	"sort"
 )
 
 // Bible is the main struct that holds all the data
@@ -23,7 +24,7 @@ type Version struct {
 
 type Extra struct {
 	Preface  string `json:"preface"`  // Markdown Preface
-	Foreword string `json:"foreword"` // Markdown Forword
+	Foreword string `json:"foreword"` // Markdown Foreword
 	About    string `json:"about"`    // Markdown About
 }
 
@@ -66,6 +67,13 @@ func (b *Bible) AddBook(name string) *Book {
 		Name:   name,
 	})
 	return &b.Books[len(b.Books)-1]
+}
+
+// SortBooks orders books by their canonical book number.
+func (b *Bible) SortBooks() {
+	sort.SliceStable(b.Books, func(i, j int) bool {
+		return b.Books[i].Number < b.Books[j].Number
+	})
 }
 
 func (b *Bible) GetName() string {

@@ -1,6 +1,10 @@
 package importer
 
-import bible "github.com/solafide-dev/gobible/bible"
+import (
+	"errors"
+
+	bible "github.com/solafide-dev/gobible/bible"
+)
 
 type Importer interface {
 	Import(string) (*bible.Bible, error)
@@ -15,7 +19,11 @@ func RegisterImporter(name string, factory ImporterFactory) {
 }
 
 func GetImporter(name string) Importer {
-	return importers[name]()
+	factory, ok := importers[name]
+	if !ok {
+		return nil
+	}
+	return factory()
 }
 
 func GetImporterNames() []string {
@@ -28,6 +36,9 @@ func GetImporterNames() []string {
 
 func Import(name, file string) (*bible.Bible, error) {
 	importer := GetImporter(name)
+	if importer == nil {
+		return nil, errors.New("invalid format " + name)
+	}
 	return importer.Import(file)
 }
 

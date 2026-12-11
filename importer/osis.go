@@ -92,8 +92,11 @@ func (o *Osis) Import(filename string) (*bible.Bible, error) {
 	b := bible.Bible{}
 
 	b.Version = bible.Version{
-		Name:   osis.OsisText.Header.Work.Title,
-		Abbrev: osis.OsisText.Header.Work.OsisWork,
+		Name:      osis.OsisText.Header.Work.Title,
+		Abbrev:    osis.OsisText.Header.Work.OsisWork,
+		Publisher: osis.OsisText.Header.Work.Publisher,
+		Copyright: osis.OsisText.Header.Work.Rights,
+		Language:  osis.OsisText.Header.Work.Language.Text,
 	}
 
 	for _, book := range osis.OsisText.Div {
@@ -124,6 +127,7 @@ func (o *Osis) Import(filename string) (*bible.Bible, error) {
 		}
 	}
 
+	b.SortBooks()
 	return &b, nil
 }
 

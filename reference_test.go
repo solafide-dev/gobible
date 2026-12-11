@@ -111,7 +111,7 @@ func TestParseReferenceBad(t *testing.T) {
 	// Test a bad reference
 	_, err = b.ParseReference("Genesis A:2")
 	if assert.NotNil(t, err) {
-		assert.Contains(t, err.Error(), "invalid chapter format")
+		assert.Contains(t, err.Error(), "invalid reference format")
 	}
 
 	// Test a bad reference
@@ -129,7 +129,32 @@ func TestParseReferenceBad(t *testing.T) {
 	// Test a bad reference
 	_, err = b.ParseReference("Genesis B:B")
 	if assert.NotNil(t, err) {
-		assert.Contains(t, err.Error(), "invalid chapter format")
+		assert.Contains(t, err.Error(), "invalid reference format")
 	}
 
+	_, err = b.ParseReference("Genesis 1:10-2")
+	if assert.NotNil(t, err) {
+		assert.Contains(t, err.Error(), "start verse greater than end verse")
+	}
+
+	_, err = b.ParseReference("NotABook 1:1")
+	if assert.NotNil(t, err) {
+		assert.Contains(t, err.Error(), "book not found")
+	}
+
+	_, err = b.ParseReference("Genesis 99:1")
+	if assert.NotNil(t, err) {
+		assert.Contains(t, err.Error(), "chapter not found")
+	}
+
+	refs, err := b.ParseReference("Genesis 1:1 ")
+	assert.Nil(t, err)
+	assert.Equal(t, 1, len(refs))
+
+	refs, err = b.ParseReference("Psalm 23:1")
+	assert.Nil(t, err)
+	assert.Equal(t, "Psalms", refs[0].Book)
+	assert.Equal(t, 23, refs[0].Chapter)
+	assert.Equal(t, 1, refs[0].Verse)
+	assert.NotNil(t, refs[0].VerseRef)
 }

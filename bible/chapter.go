@@ -14,10 +14,11 @@ func (c *Chapter) GetVerseCount() int {
 	return len(c.Verses)
 }
 
+// GetVerse returns the verse stored in this chapter, or nil when it is missing.
 func (c *Chapter) GetVerse(number int) *Verse {
-	for _, verse := range c.Verses {
-		if verse.Number == number {
-			return &verse
+	for i := range c.Verses {
+		if c.Verses[i].Number == number {
+			return &c.Verses[i]
 		}
 	}
 	return nil
