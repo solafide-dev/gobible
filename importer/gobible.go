@@ -2,24 +2,25 @@ package importer
 
 import (
 	"encoding/json"
-	"os"
+	"io"
 
 	bible "github.com/solafide-dev/gobible/bible"
 )
 
+// GoBible imports the Gobible JSON format.
 type GoBible struct {
 }
 
+// Import reads a Gobible JSON file.
 func (g *GoBible) Import(filename string) (*bible.Bible, error) {
-	file, err := os.Open(filename)
-	if err != nil {
-		return nil, err
-	}
-	defer file.Close()
+	return importFile(filename, g.ImportReader)
+}
 
+// ImportReader reads Gobible JSON from a reader.
+func (g *GoBible) ImportReader(r io.Reader) (*bible.Bible, error) {
 	b := bible.Bible{}
 
-	err = json.NewDecoder(file).Decode(&b)
+	err := json.NewDecoder(r).Decode(&b)
 	if err != nil {
 		return nil, err
 	}

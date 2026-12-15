@@ -8,20 +8,44 @@ type Book struct {
 	Chapters []Chapter `json:"chapters"`
 }
 
+// GetName returns the book's name as stored in the translation.
 func (b *Book) GetName() string {
+	if b == nil {
+		return ""
+	}
 	return b.Name
 }
 
-// Use the book number to get the English name of the book
+// GetEnglishName uses the book number to get the English name of the book.
+// It returns "" for a book that is not in the Protestant canon.
 func (b *Book) GetEnglishName() string {
-	for _, book := range BooksTable {
-		if book.BookNumber == b.Number {
-			return book.Name
-		}
-	}
-	return ""
+	return b.data().Name
 }
 
+// Testament returns "OT" or "NT", or "" for a book that is not in the
+// Protestant canon.
+func (b *Book) Testament() string {
+	return b.data().Testament
+}
+
+// Genre returns the book's genre (Law, History, Wisdom, Prophets, Gospels,
+// Epistles, or Apocalyptic), or "" for a book that is not in the Protestant
+// canon.
+func (b *Book) Genre() string {
+	return b.data().Genre
+}
+
+func (b *Book) data() BookData {
+	if b == nil {
+		return BookData{}
+	}
+	data, _ := BookByNumber(b.Number)
+	return data
+}
+
+// GetChapterOrCreate returns the chapter with the given number, adding it to
+// the book when it is missing. The pointer stops being valid when another
+// chapter is added.
 func (b *Book) GetChapterOrCreate(number int) *Chapter {
 	chapter := b.GetChapter(number)
 	if chapter == nil {
@@ -34,7 +58,12 @@ func (b *Book) GetChapterOrCreate(number int) *Chapter {
 	return chapter
 }
 
+// GetChapter returns the chapter with the given number, or nil when the book
+// has no such chapter. It is safe to call on a nil Book.
 func (b *Book) GetChapter(number int) *Chapter {
+	if b == nil {
+		return nil
+	}
 	for k := range b.Chapters {
 		chapter := &b.Chapters[k]
 		if chapter.Number == number {
@@ -42,4 +71,12 @@ func (b *Book) GetChapter(number int) *Chapter {
 		}
 	}
 	return nil
+}
+
+// GetChapterCount returns the number of chapters stored in the book.
+func (b *Book) GetChapterCount() int {
+	if b == nil {
+		return 0
+	}
+	return len(b.Chapters)
 }

@@ -10,12 +10,36 @@ type Chapter struct {
 	Verses  []Verse `json:"verses"`
 }
 
+// GetVerseCount returns the number of verses stored in the chapter. A
+// translation that leaves out a verse has a count below its last verse number.
 func (c *Chapter) GetVerseCount() int {
+	if c == nil {
+		return 0
+	}
 	return len(c.Verses)
 }
 
+// GetLastVerseNumber returns the highest verse number stored in the chapter,
+// or 0 when it has no verses.
+func (c *Chapter) GetLastVerseNumber() int {
+	if c == nil {
+		return 0
+	}
+	last := 0
+	for i := range c.Verses {
+		if c.Verses[i].Number > last {
+			last = c.Verses[i].Number
+		}
+	}
+	return last
+}
+
 // GetVerse returns the verse stored in this chapter, or nil when it is missing.
+// It is safe to call on a nil Chapter.
 func (c *Chapter) GetVerse(number int) *Verse {
+	if c == nil {
+		return nil
+	}
 	for i := range c.Verses {
 		if c.Verses[i].Number == number {
 			return &c.Verses[i]
@@ -24,7 +48,11 @@ func (c *Chapter) GetVerse(number int) *Verse {
 	return nil
 }
 
+// GetVerses returns copies of the verses numbered from start to end, inclusive.
 func (c *Chapter) GetVerses(start, end int) []Verse {
+	if c == nil {
+		return nil
+	}
 	var verses []Verse
 	for k := range c.Verses {
 		verse := &c.Verses[k]

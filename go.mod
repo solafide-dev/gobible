@@ -1,8 +1,6 @@
 module github.com/solafide-dev/gobible
 
-go 1.27
-
-toolchain go1.27.5
+go 1.21
 
 require github.com/stretchr/testify v1.8.4
 
